@@ -1,0 +1,512 @@
+/* Reset a základní styly */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Hlavní kontejner kamery */
+.camera-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    overflow: hidden;
+}
+
+/* Video element - hlavní náhled kamery */
+#camera-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center;
+    transition: transform 0.1s ease-out;
+}
+
+/* Canvas pro digitální zoom */
+#zoom-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Mini náhledový box (zobrazuje se při zoom > 10x) */
+.mini-preview {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 100px;
+    height: 100px;
+    background: rgba(0, 0, 0, 0.8);
+    border: 2px solid #ffd700;
+    border-radius: 8px;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s ease;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.mini-preview.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+#mini-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.zoom-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 2px solid #ffd700;
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+/* UI ovládací prvky */
+.camera-ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.camera-ui > * {
+    pointer-events: auto;
+}
+
+/* Horní panel */
+.top-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
+}
+
+/* Výběr objektivu */
+.lens-selector {
+    display: flex;
+    gap: 8px;
+}
+
+.lens-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+}
+
+.lens-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+.lens-btn.active {
+    background: #ffd700;
+    color: #000;
+    border-color: #ffd700;
+}
+
+.lens-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Zoom display */
+.zoom-display {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 8px 16px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+#current-zoom {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffd700;
+}
+
+/* Spodní panel */
+.bottom-panel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    gap: 20px;
+}
+
+/* Zoom ovládání */
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 300px;
+}
+
+.zoom-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 24px;
+    font-weight: 300;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zoom-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.zoom-btn:active {
+    transform: scale(0.95);
+}
+
+/* Zoom slider */
+.zoom-slider-container {
+    flex: 1;
+    height: 50px;
+    display: flex;
+    align-items: center;
+}
+
+#zoom-slider {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#zoom-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #ffd700;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#zoom-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+#zoom-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: #ffd700;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#zoom-slider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+}
+
+/* Reset tlačítko */
+.reset-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+}
+
+.reset-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* Loading overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top: 3px solid #ffd700;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-overlay p {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* Error overlay */
+.error-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+}
+
+.error-overlay.hidden {
+    display: none;
+}
+
+.error-content {
+    text-align: center;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    max-width: 400px;
+}
+
+.error-content h3 {
+    color: #ff6b6b;
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+
+.error-content p {
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.retry-btn {
+    background: #ffd700;
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.retry-btn:hover {
+    background: #ffed4e;
+    transform: translateY(-2px);
+}
+
+/* Debug informace */
+.debug-info {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    max-width: 300px;
+    z-index: 15;
+}
+
+.debug-info.hidden {
+    display: none;
+}
+
+.debug-info h4 {
+    color: #ffd700;
+    margin-bottom: 8px;
+}
+
+.debug-info div {
+    margin-bottom: 8px;
+    color: #ccc;
+}
+
+/* Responzivní design */
+@media (max-width: 768px) {
+    .top-panel {
+        height: 60px;
+        padding: 15px;
+    }
+    
+    .lens-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+    
+    .bottom-panel {
+        height: 100px;
+        padding: 15px;
+    }
+    
+    .zoom-controls {
+        gap: 15px;
+    }
+    
+    .zoom-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+    }
+    
+    .mini-preview {
+        width: 80px;
+        height: 80px;
+        top: 15px;
+        right: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .lens-selector {
+        gap: 4px;
+    }
+    
+    .lens-btn {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+    
+    .zoom-controls {
+        gap: 10px;
+    }
+    
+    .zoom-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    .mini-preview {
+        width: 70px;
+        height: 70px;
+    }
+}
+
+/* Touch gestures pro mobilní zařízení */
+.camera-container {
+    touch-action: none;
+}
+
+/* Animace pro smooth zoom */
+#camera-video {
+    will-change: transform;
+}
+
+/* Hover efekty pro desktop */
+@media (hover: hover) {
+    .lens-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+    }
+    
+    .zoom-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+    }
+    
+    .reset-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+}
+
+/* Focus stavy pro přístupnost */
+.lens-btn:focus,
+.zoom-btn:focus,
+.reset-btn:focus,
+#zoom-slider:focus {
+    outline: 2px solid #ffd700;
+    outline-offset: 2px;
+}
+
+/* Skrytí elementů při načítání */
+.camera-ui {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.camera-ui.loaded {
+    opacity: 1;
+}

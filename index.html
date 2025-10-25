@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Camera Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Hlavní kontejner kamery -->
+    <div class="camera-container">
+        <!-- Video element pro zobrazení kamery -->
+        <video id="camera-video" autoplay muted playsinline></video>
+        
+        <!-- Canvas pro digitální zoom -->
+        <canvas id="zoom-canvas"></canvas>
+        
+        <!-- Mini náhledový box (zobrazuje se při zoom > 10x) -->
+        <div id="mini-preview" class="mini-preview">
+            <canvas id="mini-canvas"></canvas>
+            <div class="zoom-indicator"></div>
+        </div>
+        
+        <!-- UI ovládací prvky -->
+        <div class="camera-ui">
+            <!-- Horní panel -->
+            <div class="top-panel">
+                <!-- Výběr objektivu -->
+                <div class="lens-selector">
+                    <button id="lens-ultra-wide" class="lens-btn" data-zoom="0.5">0.5×</button>
+                    <button id="lens-standard" class="lens-btn active" data-zoom="1">1×</button>
+                    <button id="lens-telephoto" class="lens-btn" data-zoom="5">5×</button>
+                </div>
+                
+                <!-- Aktuální zoom display -->
+                <div class="zoom-display">
+                    <span id="current-zoom">1×</span>
+                </div>
+            </div>
+            
+            <!-- Spodní panel -->
+            <div class="bottom-panel">
+                <!-- Zoom ovládání -->
+                <div class="zoom-controls">
+                    <button id="zoom-out" class="zoom-btn">−</button>
+                    <div class="zoom-slider-container">
+                        <input type="range" id="zoom-slider" min="0.5" max="100" step="0.1" value="1">
+                    </div>
+                    <button id="zoom-in" class="zoom-btn">+</button>
+                </div>
+                
+                <!-- Reset zoom tlačítko -->
+                <button id="reset-zoom" class="reset-btn">Reset</button>
+            </div>
+        </div>
+        
+        <!-- Loading overlay -->
+        <div id="loading-overlay" class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>Inicializace kamery...</p>
+        </div>
+        
+        <!-- Error overlay -->
+        <div id="error-overlay" class="error-overlay hidden">
+            <div class="error-content">
+                <h3>Chyba kamery</h3>
+                <p id="error-message">Nepodařilo se získat přístup ke kameře</p>
+                <button id="retry-camera" class="retry-btn">Zkusit znovu</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Debug informace (skryté v produkci) -->
+    <div id="debug-info" class="debug-info hidden">
+        <h4>Debug informace:</h4>
+        <div id="device-list"></div>
+        <div id="current-constraints"></div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
